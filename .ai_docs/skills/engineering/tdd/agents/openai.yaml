@@ -1,0 +1,4 @@
+interface:
+  display_name: "TDD"
+  short_description: "Build features test-first by behavior"
+  default_prompt: "Use $tdd to implement this as one behavior-focused red-green-refactor slice."

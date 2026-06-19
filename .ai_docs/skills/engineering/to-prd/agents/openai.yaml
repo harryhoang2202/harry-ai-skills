@@ -1,0 +1,4 @@
+interface:
+  display_name: "To PRD"
+  short_description: "Turn context into a publishable PRD"
+  default_prompt: "Use $to-prd to synthesize the current context into a PRD with decisions and testing notes."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Improve Codebase Architecture"
+  short_description: "Find deeper, more testable modules"
+  default_prompt: "Use $improve-codebase-architecture to find deepening opportunities and rank architecture improvements."

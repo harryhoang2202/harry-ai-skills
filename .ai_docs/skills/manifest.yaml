@@ -1,0 +1,32 @@
+version: 1
+canonical_root: .ai_docs/skills
+installed_root: .codex/skills
+
+stable:
+  - name: diagnose
+    path: engineering/diagnose
+  - name: grill-with-docs
+    path: engineering/grill-with-docs
+  - name: improve-codebase-architecture
+    path: engineering/improve-codebase-architecture
+  - name: tdd
+    path: engineering/tdd
+  - name: to-issues
+    path: engineering/to-issues
+  - name: to-prd
+    path: engineering/to-prd
+  - name: triage
+    path: engineering/triage
+  - name: zoom-out
+    path: engineering/zoom-out
+  - name: caveman
+    path: productivity/caveman
+  - name: grill-me
+    path: productivity/grill-me
+  - name: handoff
+    path: productivity/handoff
+  - name: write-a-skill
+    path: productivity/write-a-skill
+
+experimental: []
+deprecated: []

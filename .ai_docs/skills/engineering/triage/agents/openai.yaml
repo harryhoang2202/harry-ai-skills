@@ -1,0 +1,4 @@
+interface:
+  display_name: "Triage"
+  short_description: "Classify and prepare issues for agents"
+  default_prompt: "Use $triage to classify this issue, identify missing information, and prepare the right next action."

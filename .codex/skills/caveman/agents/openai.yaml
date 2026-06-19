@@ -1,0 +1,4 @@
+interface:
+  display_name: "Caveman"
+  short_description: "Switch to ultra-compressed replies"
+  default_prompt: "Use $caveman to answer briefly while preserving all important technical detail."

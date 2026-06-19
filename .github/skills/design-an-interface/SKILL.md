@@ -1,0 +1,8 @@
+---
+name: design-an-interface
+description: Generate multiple radically different interface designs for a module using parallel sub-agents. Use when user wants to design an API, explore interface options, compare module shapes, or mentions "design it twice".
+---
+
+## Skill Detail: .ai_docs/skills/deprecated/design-an-interface/SKILL.md
+
+Read and follow the canonical skill definition at `.ai_docs/skills/deprecated/design-an-interface/SKILL.md`.

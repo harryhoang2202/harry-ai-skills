@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zoom Out"
+  short_description: "Map unfamiliar code at a higher level"
+  default_prompt: "Use $zoom-out to explain this area of code as modules, callers, interfaces, and open questions."

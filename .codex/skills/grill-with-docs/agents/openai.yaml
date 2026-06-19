@@ -1,0 +1,4 @@
+interface:
+  display_name: "Grill with Docs"
+  short_description: "Stress-test plans against repo docs"
+  default_prompt: "Use $grill-with-docs to challenge this plan against .ai_docs/CONTEXT.md, ADRs, and the existing code language."

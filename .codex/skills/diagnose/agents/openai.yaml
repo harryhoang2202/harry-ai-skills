@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diagnose"
+  short_description: "Debug hard bugs with feedback loops"
+  default_prompt: "Use $diagnose to reproduce this bug, build a feedback loop, identify the cause, and add a regression check."

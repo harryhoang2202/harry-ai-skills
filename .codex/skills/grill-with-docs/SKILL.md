@@ -1,6 +1,11 @@
 ---
 name: grill-with-docs
-description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (.ai_docs/CONTEXT.md, ADRs) inline as decisions crystallise. Use when user wants to stress-test a plan against their project's language and documented decisions.
+description: >
+  Stress-test a plan interactively against project terminology, ADRs, tests,
+  and implemented behaviour while tracking decisions and documentation drift.
+  Use when the user explicitly wants to reconcile a plan with repository docs
+  or propose/apply updates to .ai_docs. For a generic plan interview, use
+  grill-me; do not use for one-shot critique or meta-review of this skill.
 ---
 
 ## Skill Detail: .ai_docs/skills/engineering/grill-with-docs/SKILL.md

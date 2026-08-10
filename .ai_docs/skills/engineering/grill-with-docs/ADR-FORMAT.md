@@ -1,47 +1,99 @@
 # ADR Format
 
-ADRs live in `.ai_docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
+Use ADRs for decisions with durable consequences, non-obvious rationale,
+cross-team impact, or security, compliance, contractual, and operational
+constraints. Skip routine, obvious, or cheaply reversible implementation choices.
 
-Create the `.ai_docs/adr/` directory lazily — only when the first ADR is needed.
+Do not create an ADR without explicit write authorization. Do not mark a
+decision as accepted unless an authorized decision-maker confirms it.
+
+## Routing
+
+- Context-specific decision → `<context>/.ai_docs/adr/`.
+- Cross-context or system-wide decision/constraint → root `.ai_docs/adr/`.
+
+Reference an ADR by its repository-relative path, not a bare number, because
+different contexts may use the same legacy sequence number.
+
+## Identity and creation
+
+New ADRs use:
+
+```text
+YYYYMMDDTHHMMSSZ-<8-hex-nonce>-slug.md
+```
+
+The UTC timestamp and nonce keep IDs unique across agents and branches. Sanitize
+the slug to lowercase ASCII letters, digits, and hyphens. Check that the target
+does not exist, create without overwriting, and retry with a new nonce on
+collision. Existing sequential ADRs remain valid and must not be renamed or have
+their numbers reused.
+
+Only the coordinating agent creates ADRs; subagents return evidence and drafts.
 
 ## Template
 
 ```md
-# {Short title of the decision}
+---
+id: {YYYYMMDDTHHMMSSZ-8hex}
+date: {YYYY-MM-DD}
+status: {proposed | accepted}
+scope: {system | context-name}
+supersedes: []
+superseded_by: null
+---
 
-{1-3 sentences: what's the context, what did we decide, and why.}
+# {Decision title}
+
+## Context
+
+{Problem, constraints, and relevant evidence.}
+
+## Decision
+
+{What was decided.}
+
+## Rationale
+
+{Why this option was selected.}
+
+## Consequences
+
+{Material benefits, costs, risks, and follow-up work.}
+
+## Considered options
+
+{Optional; include only rejected alternatives worth remembering.}
 ```
 
-That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why* — not in filling out sections.
+Allowed status values are `proposed`, `accepted`, `deprecated`, and
+`superseded`. Use `proposed` for an explicitly recorded candidate decision and
+`accepted` only after the decision itself is explicitly confirmed.
 
-## Optional sections
+To replace a decision, create a new ADR, set the old ADR to `superseded`, and
+link both directions using `supersedes` and `superseded_by`. Never rewrite
+historical rationale to make it agree with the replacement.
 
-Only include these when they add genuine value. Most ADRs won't need them.
+## What qualifies
 
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`) — useful when decisions are revisited
-- **Considered Options** — only when the rejected alternatives are worth remembering
-- **Consequences** — only when non-obvious downstream effects need to be called out
+Strong signals include:
 
-## Numbering
+- Architectural shape, module ownership, and context boundaries.
+- Integration or consistency patterns between contexts.
+- Technology choices with material migration cost or lock-in.
+- Deliberate deviations from the obvious path.
+- Non-obvious rejected alternatives likely to be proposed again.
+- Constraints invisible in code, including compliance, security, contracts,
+  latency obligations, and operational limits.
 
-Scan `.ai_docs/adr/` for the highest existing number and increment by one.
+Trade-offs and difficulty of reversal are signals, not mandatory conditions.
+Record a durable constraint when future readers need its context even if no
+viable alternative existed.
 
-## When to offer an ADR
+## Validation
 
-All three of these must be true:
-
-1. **Hard to reverse** — the cost of changing your mind later is meaningful
-2. **Surprising without context** — a future reader will look at the code and wonder "why on earth did they do it this way?"
-3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
-
-If a decision is easy to reverse, skip it — you'll just reverse it. If it's not surprising, nobody will wonder why. If there was no real alternative, there's nothing to record beyond "we did the obvious thing."
-
-### What qualifies
-
-- **Architectural shape.** "We're using a monorepo." "The write model is event-sourced, the read model is projected into Postgres."
-- **Integration patterns between contexts.** "Ordering and Billing communicate via domain events, not synchronous HTTP."
-- **Technology choices that carry lock-in.** Database, message bus, auth provider, deployment target. Not every library — just the ones that would take a quarter to swap out.
-- **Boundary and scope decisions.** "Customer data is owned by the Customer context; other contexts reference it by ID only." The explicit no-s are as valuable as the yes-s.
-- **Deliberate deviations from the obvious path.** "We're using manual SQL instead of an ORM because X." Anything where a reasonable reader would assume the opposite. These stop the next engineer from "fixing" something that was deliberate.
-- **Constraints not visible in the code.** "We can't use AWS because of compliance requirements." "Response times must be under 200ms because of the partner API contract."
-- **Rejected alternatives when the rejection is non-obvious.** If you considered GraphQL and picked REST for subtle reasons, record it — otherwise someone will suggest GraphQL again in six months.
+- Re-read the target ADR directory immediately before creation.
+- Confirm the ID and filename are unique and the slug is safe.
+- Validate status and supersession references in both directions.
+- Never include secrets, credentials, or raw customer data.
+- Run repository documentation lint when available and report checks not run.

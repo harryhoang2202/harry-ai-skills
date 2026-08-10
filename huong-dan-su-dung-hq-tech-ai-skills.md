@@ -4,16 +4,16 @@ Tài liệu này hướng dẫn cách dùng bộ **HQ Tech AI Skills** trong d�
 
 ## 1. HQ Tech AI Skills Là Gì?
 
-HQ Tech AI Skills là bộ hướng dẫn làm việc cho AI coding assistant như OpenAI Codex, Claude, VS Code Copilot và Antigravity IDE.
+HQ Tech AI Skills là bộ hướng dẫn làm việc cho OpenAI Codex và GitHub Copilot.
 
-Khi cài vào một project, bộ skill sẽ tạo instruction file tương ứng với công cụ bạn dùng:
+Catalog canonical không tự được agent phát hiện. Mỗi công cụ dùng adapter hoặc
+instruction file riêng:
 
 | Công cụ | File được tạo |
 |---|---|
-| OpenAI Codex | `AGENTS.md` |
-| Claude | `CLAUDE.md` |
-| VS Code Copilot | `.github/copilot-instructions.md` |
-| Antigravity IDE | `.agents` |
+| OpenAI Codex | `.codex/skills/<skill>/SKILL.md` và `agents/openai.yaml` |
+| GitHub Copilot | `.github/skills/<skill>/SKILL.md` |
+| Instruction chung cho Copilot | `.github/copilot-instructions.md` |
 
 Ngoài instruction file, bộ skill còn tạo các file hỗ trợ làm việc dài hạn:
 
@@ -32,7 +32,13 @@ Các file này rất quan trọng. Skill càng có nhiều ngữ cảnh đúng, 
 
 ## 2. Cách Gọi Skill Khi Làm Việc Với AI
 
-Sau khi cài, bạn có thể gọi skill bằng tên slash trong prompt:
+Trong OpenAI Codex, gọi skill bằng `$skill-name`:
+
+```text
+$diagnose API tạo order thỉnh thoảng trả 500 khi cart có coupon. Hãy tạo feedback loop trước rồi mới sửa.
+```
+
+Trong GitHub Copilot, gọi skill bằng `/skill-name`:
 
 ```text
 /diagnose API tạo order thỉnh thoảng trả 500 khi cart có coupon. Hãy tạo feedback loop trước rồi mới sửa.
@@ -43,6 +49,9 @@ Hoặc viết tự nhiên nhưng nêu rõ ý định:
 ```text
 Hãy dùng skill diagnose để debug lỗi API tạo order bị 500 khi cart có coupon.
 ```
+
+Các ví dụ còn lại trong tài liệu dùng dạng `/skill-name` của GitHub Copilot.
+Khi dùng OpenAI Codex, thay dấu `/` đầu tiên bằng `$`.
 
 Cách gọi hiệu quả cần có 4 phần:
 
@@ -71,8 +80,8 @@ Làm subscription.
 |---|---|---|
 | `/diagnose` | Bug khó, lỗi không rõ nguyên nhân, performance regression | Có feedback loop, tìm nguyên nhân, sửa lỗi, thêm regression test |
 | `/tdd` | Làm feature hoặc bug fix theo test-first | Một lát dọc nhỏ: test đỏ, code xanh, refactor |
-| `/zoom-out` | Chưa hiểu một khu vực code | Có bản đồ module, caller, luồng dữ liệu, vai trò từng phần |
-| `/grill-with-docs` | Muốn stress-test plan dựa trên domain và docs | Làm rõ quyết định, cập nhật `.ai_docs/CONTEXT.md` và ADR khi cần |
+| `/zoom-out` | Chưa hiểu một khu vực code | Bản đồ read-only có evidence, scope, caller, interface và luồng dữ liệu |
+| `/grill-with-docs` | Muốn đối chiếu plan với domain docs và code | Inspect mặc định; propose/apply glossary và ADR khi được yêu cầu rõ |
 | `/improve-codebase-architecture` | Muốn tìm cơ hội refactor, giảm coupling, tăng testability | Báo cáo các điểm ma sát và đề xuất cải thiện kiến trúc |
 | `/triage` | Quản lý issue, phân loại bug/enhancement, chuẩn bị issue cho agent | Issue có trạng thái rõ: needs-info, ready-for-agent, ready-for-human |
 | `/to-prd` | Biến cuộc trao đổi hiện tại thành PRD | PRD rõ problem, solution, user stories, decisions, testing |
@@ -82,10 +91,10 @@ Làm subscription.
 
 | Skill | Dùng khi nào | Kết quả mong muốn |
 |---|---|---|
-| `/grill-me` | Muốn bị hỏi sâu để làm rõ plan hoặc design | Plan rõ nhánh quyết định, edge case, trade-off |
-| `/handoff` | Kết thúc phiên dài hoặc chuyển sang agent khác | Tài liệu handoff ngắn gọn, đủ ngữ cảnh tiếp tục |
-| `/caveman` | Muốn câu trả lời cực ngắn, tiết kiệm token | Giao tiếp ngắn, vẫn giữ đủ thông tin kỹ thuật |
-| `/write-a-skill` | Muốn tạo skill mới cho team | `SKILL.md` đúng cấu trúc, có mô tả trigger và workflow |
+| `/grill-me` | Muốn stress-test plan bằng đối thoại từng quyết định | Mỗi lượt một câu hỏi quan trọng, có decision ledger và điểm dừng rõ |
+| `/handoff` | Muốn lưu artifact để chuyển session hoặc agent | Handoff kiểm chứng từ branch, HEAD, diff, artifacts và kết quả validation |
+| `/caveman` | Muốn nén riêng câu trả lời hiện tại | Câu trả lời ngắn nhưng giữ uncertainty, điều kiện, cấu trúc và safety |
+| `/write-a-skill` | Muốn tạo hoặc cập nhật skill trong catalog của repo | Canonical skill, lifecycle, adapters và validation đồng bộ |
 
 ## 4. Workflow Cho Project Mới
 
@@ -93,7 +102,20 @@ Project mới nên dùng skill để tạo nền móng đúng ngay từ đầu: 
 
 ### 4.1. Bước 1: Cài skill
 
-copy skills folder vào thư mục .ai_docs/skills trong dự án của bạn
+Không chỉ copy `.ai_docs/skills/`: đây là canonical source, không phải discovery
+location. Cài theo một trong hai cách:
+
+1. Copy `.ai_docs/skills/`, `scripts/sync-codex-skill-stubs.py` và
+   `scripts/lint-skills.py`, rồi chạy
+   `python3 scripts/sync-codex-skill-stubs.py` để sinh adapter cho các skill
+   `stable`.
+2. Hoặc copy cả canonical source lẫn adapter đã sinh: `.codex/skills/` cho Codex
+   và `.github/skills/` cho GitHub Copilot; copy linter nếu muốn kiểm tra catalog
+   trong project đích.
+
+Sau khi cài, chạy `python3 scripts/lint-skills.py`. Chế độ đồng bộ toàn cục không
+tự xóa adapter cũ hoặc ngoài manifest; lint sẽ báo các adapter thừa để người duy
+trì xử lý có chủ đích.
 
 ### 4.2. Bước 2: Viết `.ai_docs/CONTEXT.md`
 
@@ -102,17 +124,21 @@ Ngay từ đầu, điền các phần sau:
 ```md
 # Domain Context
 
-## Product Summary
-
 Project này giải quyết vấn đề gì, cho ai, trong bối cảnh nào?
 
-## Glossary
+## Language
 
-| Term | Definition |
-|------|------------|
-| Account | ... |
-| Subscription | ... |
-| Invoice | ... |
+### Account
+
+...
+
+### Subscription
+
+...
+
+### Invoice
+
+...
 
 ## Actors
 
@@ -120,7 +146,7 @@ Project này giải quyết vấn đề gì, cho ai, trong bối cảnh nào?
 - End user
 - Billing operator
 
-## Important Rules
+## Durable invariants
 
 - Một user chỉ có một active subscription tại một thời điểm.
 - Invoice không được sửa sau khi đã paid.
@@ -146,6 +172,10 @@ Kết quả tốt là bạn có câu trả lời rõ cho:
 - Edge case nào phải xử lý?
 - Điều gì chưa làm ở phase đầu?
 
+Khi session còn hiện diện, câu trả lời trực tiếp cho câu hỏi đang mở hoặc lệnh
+`skip`/`defer` sẽ tự tiếp tục workflow; không cần gọi lại skill mỗi lượt. `stop`
+hoặc `wrap up` đóng session, nên lần khởi động sau phải gọi skill rõ ràng.
+
 ### 4.4. Bước 4: Chốt domain và quyết định bằng `/grill-with-docs`
 
 Dùng khi plan bắt đầu đủ rõ và cần đưa vào tài liệu sống của project.
@@ -153,17 +183,18 @@ Dùng khi plan bắt đầu đủ rõ và cần đưa vào tài liệu sống c�
 Prompt mẫu:
 
 ```text
-/grill-with-docs Dựa trên plan subscription vừa trao đổi, hãy kiểm tra thuật ngữ với .ai_docs/CONTEXT.md, hỏi các điểm còn mơ hồ, và đề xuất ADR nếu có quyết định kiến trúc quan trọng.
+/grill-with-docs inspect Dựa trên plan subscription vừa trao đổi, hãy kiểm tra thuật ngữ với .ai_docs/CONTEXT.md, hỏi các điểm còn mơ hồ, và đề xuất ADR nếu có quyết định kiến trúc quan trọng.
 ```
 
-Khi có quyết định quan trọng, ghi ADR trong `.ai_docs/adr/`.
+Mặc định skill chỉ inspect. Sau khi quyết định được xác nhận, gọi
+`/grill-with-docs apply` để cập nhật đúng context và tạo ADR khi cần.
 
 Ví dụ ADR nên ghi:
 
 - Chọn Stripe làm payment provider.
 - Dùng webhook để đồng bộ trạng thái invoice.
 - Tách billing context khỏi user management.
-- Không cho sửa invoice đã paid.
+- Dùng event-driven integration giữa Billing và Entitlement thay vì synchronous HTTP.
 
 ### 4.5. Bước 5: Tạo PRD bằng `/to-prd`
 
@@ -238,7 +269,8 @@ Tránh viết tất cả test trước rồi mới code tất cả. Skill `/tdd`
 Cài skill
 → Viết .ai_docs/CONTEXT.md sơ bộ
 → /grill-me
-→ /grill-with-docs
+→ /grill-with-docs inspect
+→ /grill-with-docs apply sau khi xác nhận thay đổi docs
 → /to-prd
 → /to-issues
 → /tdd cho từng issue
@@ -259,7 +291,7 @@ copy skills folder vào thư mục .ai_docs/skills trong dự án của bạn
 Prompt mẫu:
 
 ```text
-/zoom-out Tôi chưa hiểu module billing. Hãy đọc code liên quan và cho tôi bản đồ module, public interfaces, callers, data flow, và thuật ngữ domain đang được dùng.
+/zoom-out Tôi chưa hiểu module billing. Hãy đọc code liên quan và cho tôi bản đồ read-only có evidence cho module, public interfaces, callers, data flow, và thuật ngữ domain đang được dùng.
 ```
 
 Kết quả mong muốn:
@@ -272,7 +304,8 @@ Kết quả mong muốn:
 
 ### 5.3. Bước 3: Bổ sung `.ai_docs/CONTEXT.md`
 
-Sau khi hiểu khu vực code, cập nhật `.ai_docs/CONTEXT.md`.
+Sau khi hiểu khu vực code, dùng `/grill-with-docs propose` để duyệt domain facts,
+sau đó dùng `apply` để cập nhật `.ai_docs/CONTEXT.md`.
 
 Nên ghi:
 
@@ -285,17 +318,28 @@ Nên ghi:
 Ví dụ:
 
 ```md
-## Glossary
+# Billing
 
-| Term | Definition |
-|------|------------|
-| Plan | Gói giá có thể được user chọn trước khi tạo subscription |
-| Subscription | Quan hệ đang hoạt động hoặc chờ thanh toán giữa account và plan |
-| Entitlement | Quyền sử dụng tính năng được suy ra từ subscription |
+Billing sở hữu nghĩa vụ thanh toán và trạng thái subscription liên quan.
 
-## Notes
+## Language
 
-- Code cũ dùng `Package` để chỉ `Plan`. Khi viết code mới, ưu tiên `Plan`.
+### Plan
+
+Gói giá user có thể chọn trước khi tạo Subscription.
+
+- **Legacy aliases:** `Package`
+
+### Subscription
+
+Quan hệ đang hoạt động hoặc chờ thanh toán giữa Account và Plan.
+
+### Entitlement
+
+Quyền sử dụng tính năng được suy ra từ Subscription.
+
+## Durable invariants
+
 - `cancelled` nghĩa là không renew ở cuối kỳ, không phải mất quyền ngay lập tức.
 ```
 
@@ -306,7 +350,7 @@ Với project cũ, không cần viết ADR cho mọi thứ. Chỉ ghi quyết đ
 Ví dụ:
 
 ```text
-/grill-with-docs Hãy đọc billing module và giúp tôi xác định các quyết định kiến trúc đã tồn tại nhưng chưa có ADR. Hỏi tôi từng quyết định nếu cần xác nhận.
+/grill-with-docs inspect Hãy đọc billing module và giúp tôi xác định các quyết định kiến trúc đã tồn tại nhưng chưa có ADR. Hỏi tôi từng quyết định nếu cần xác nhận.
 ```
 
 ADR nên trả lời:
@@ -391,8 +435,8 @@ Nguyên tắc với project cũ:
 ```text
 Cài skill
 → /zoom-out khu vực cần làm
-→ Cập nhật .ai_docs/CONTEXT.md
-→ Ghi ADR cho quyết định quan trọng
+→ /grill-with-docs inspect
+→ /grill-with-docs apply để cập nhật CONTEXT/ADR đã xác nhận
 → /diagnose bug hiện tại
 → Ghi architecture friction
 → /improve-codebase-architecture
@@ -442,7 +486,7 @@ Hoàn thành khi: có 3 đến 5 candidate cụ thể, mỗi candidate có benef
 ### 6.5. Ví dụ prompt cho handoff
 
 ```text
-/handoff Phiên sau sẽ tiếp tục implement issue subscription cancellation. Hãy tóm tắt quyết định đã chốt, file đã sửa, test đang pass/fail, và skill nên dùng tiếp theo.
+/handoff Phiên sau sẽ tiếp tục implement issue subscription cancellation. Hãy tạo artifact chuyển giao, kiểm chứng branch, HEAD, diff, file liên quan và kết quả test hiện tại trước khi ghi.
 ```
 
 ## 7. Cách Duy Trì Tài Liệu Sống
@@ -492,23 +536,37 @@ File này là nguồn đầu vào tốt cho `/improve-codebase-architecture`.
 
 ### 7.4. Duy trì bộ skill
 
-Bộ skill dùng `.ai_docs/skills` làm nguồn chính. Các thư mục trong `.codex/skills` là bản installed/stub để Codex phát hiện skill.
+Bộ skill dùng `.ai_docs/skills` làm nguồn chính. Với các skill `stable` trong
+manifest, `.codex/skills` và `.github/skills` chứa adapter/stub để Codex và
+Copilot phát hiện skill. Chế độ đồng bộ toàn cục không tự xóa adapter legacy,
+demoted hoặc project-specific; linter báo mọi adapter ngoài danh sách `stable`
+để tránh skill cũ tiếp tục được phát hiện ngoài ý muốn.
 
 Khi sửa hoặc thêm skill:
 
 ```text
 Sửa .ai_docs/skills/<group>/<skill>/SKILL.md
-→ Chạy scripts/sync-codex-skill-stubs.py
+→ Chạy scripts/sync-codex-skill-stubs.py --check --name <skill>
+→ Với skill stable, chạy scripts/sync-codex-skill-stubs.py --name <skill>
+→ Chạy lại chế độ --check theo tên
 → Chạy scripts/lint-skills.py
 ```
 
-`scripts/sync-codex-skill-stubs.py` đồng bộ frontmatter, stub, và `agents/openai.yaml` sang `.codex/skills`.
+`scripts/sync-codex-skill-stubs.py` đồng bộ frontmatter/stub sang `.codex/skills`
+và `.github/skills`, đồng thời đồng bộ `agents/openai.yaml` sang `.codex/skills`.
+Skill experimental không có adapter. Khi một skill bị demote hoặc deprecated,
+chỉ lệnh có `--name <skill>` mới dọn adapter generated của đúng skill đó; script
+từ chối nếu pointer không khớp hoặc thư mục chứa file ngoài cấu trúc generated.
 
 `scripts/lint-skills.py` kiểm:
 
-- Frontmatter có `name`, `description`, và trigger `Use when`.
+- Canonical frontmatter chỉ có đúng một `name`, một `description` dạng string,
+  và trigger `Use when`; quoted/underscore/duplicate/unexpected keys bị từ chối.
+- Mỗi lifecycle entry trong manifest có cả `name`, `path` và trỏ đúng canonical skill.
 - Skill stable trong manifest khớp với skill đã installed.
-- Stub trong `.codex/skills` không bị stale.
+- Toàn bộ nội dung stub stable trong `.codex/skills` khớp output generator.
+- Toàn bộ nội dung stub stable trong `.github/skills` khớp output generator và
+  không có adapter ngoài danh sách `stable`.
 - `agents/openai.yaml` tồn tại và có prompt mặc định.
 - Link markdown nội bộ không bị gãy.
 - Không còn đường dẫn tài liệu sống cũ ngoài chuẩn `.ai_docs`.
@@ -597,7 +655,7 @@ Sau khi PRD ổn:
 
 - [ ] Cài skill vào repo.
 - [ ] Commit instruction file được tạo.
-- [ ] Tạo `.ai_docs/CONTEXT.md` với product summary, glossary, actors, business rules.
+- [ ] Tạo `.ai_docs/CONTEXT.md` với context responsibility, domain language, actors và durable invariants.
 - [ ] Tạo ADR đầu tiên cho quyết định kiến trúc nền tảng.
 - [ ] Dùng `/grill-me` cho feature lớn đầu tiên.
 - [ ] Dùng `/to-prd` để tạo PRD.
@@ -631,15 +689,16 @@ Sau khi PRD ổn:
 | Tình huống | Skill nên dùng | Prompt ngắn |
 |---|---|---|
 | Có ý tưởng feature nhưng chưa rõ | `/grill-me` | `/grill-me Hỏi tôi để làm rõ feature X trước khi viết PRD.` |
-| Cần chốt thuật ngữ và quyết định | `/grill-with-docs` | `/grill-with-docs Kiểm tra plan X với .ai_docs/CONTEXT.md và ADR.` |
+| Cần chốt thuật ngữ và quyết định | `/grill-with-docs` | `/grill-with-docs inspect Kiểm tra plan X với .ai_docs/CONTEXT.md và ADR; chỉ apply sau khi xác nhận.` |
 | Muốn tạo tài liệu sản phẩm | `/to-prd` | `/to-prd Tạo PRD từ ngữ cảnh hiện tại.` |
 | Muốn chia việc cho team/agent | `/to-issues` | `/to-issues Chia PRD này thành vertical slices.` |
 | Muốn implement có test | `/tdd` | `/tdd Implement issue X bằng một lát nhỏ qua public interface.` |
 | Có bug khó | `/diagnose` | `/diagnose Tạo feedback loop tái hiện bug X rồi sửa.` |
-| Không hiểu code cũ | `/zoom-out` | `/zoom-out Giải thích module X ở mức kiến trúc và callers.` |
+| Không hiểu code cũ | `/zoom-out` | `/zoom-out Lập bản đồ read-only module X với callers, interfaces và path:line evidence.` |
 | Muốn cải thiện kiến trúc | `/improve-codebase-architecture` | `/improve-codebase-architecture Tìm cơ hội giảm coupling và tăng testability trong module X.` |
-| Sắp kết thúc phiên | `/handoff` | `/handoff Tóm tắt để phiên sau tiếp tục feature X.` |
-| Muốn câu trả lời cực ngắn | `/caveman` | `/caveman Từ giờ trả lời cực ngắn nhưng đủ kỹ thuật.` |
+| Sắp kết thúc phiên | `/handoff` | `/handoff Tạo artifact đã kiểm chứng để phiên sau tiếp tục feature X.` |
+| Muốn câu trả lời cực ngắn | `/caveman` | `/caveman Nén câu trả lời này nhưng giữ đầy đủ điều kiện, uncertainty và cảnh báo.` |
+| Muốn thêm hoặc sửa skill trong repo | `/write-a-skill` | `/write-a-skill Cập nhật skill X, đồng bộ adapters và chạy validation.` |
 
 ## 11. Nguyên Tắc Vàng
 
@@ -657,7 +716,8 @@ Sau khi PRD ổn:
 
 ```text
 /grill-me
-→ /grill-with-docs
+→ /grill-with-docs inspect
+→ /grill-with-docs apply khi cần persist quyết định
 → /to-prd
 → /to-issues
 → /tdd từng issue
@@ -678,7 +738,7 @@ Sau khi PRD ổn:
 
 ```text
 /zoom-out
-→ cập nhật .ai_docs/CONTEXT.md/ADR
+→ /grill-with-docs inspect rồi apply khi đã xác nhận
 → /improve-codebase-architecture
 → /to-issues
 → /tdd từng lát nhỏ
@@ -688,8 +748,8 @@ Sau khi PRD ổn:
 
 ```text
 /zoom-out module chính
-→ cập nhật .ai_docs/CONTEXT.md
-→ ghi ADR còn thiếu
+→ /grill-with-docs inspect
+→ /grill-with-docs apply để cập nhật CONTEXT/ADR đã xác nhận
 → /handoff cho phiên implement tiếp theo
 ```
 

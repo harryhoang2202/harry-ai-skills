@@ -73,9 +73,9 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 Once the user picks a candidate, drop into a grilling conversation. Walk the design tree with them — constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
-Side effects happen inline as decisions crystallize:
+Keep documentation changes separate from the architecture discussion:
 
-- **Naming a deepened module after a concept not in `.ai_docs/CONTEXT.md`?** Add the term to `.ai_docs/CONTEXT.md` — same discipline as `/grill-with-docs` (see [CONTEXT-FORMAT.md](../grill-with-docs/CONTEXT-FORMAT.md)). Create the file lazily if it doesn't exist.
-- **Sharpening a fuzzy term during the conversation?** Update `.ai_docs/CONTEXT.md` right there.
+- **Naming a deepened module after a concept not in the relevant `CONTEXT.md`?** Propose the terminology change using the `/grill-with-docs` discipline and [CONTEXT-FORMAT.md](../grill-with-docs/CONTEXT-FORMAT.md). Do not write it unless the user explicitly authorizes `apply` mode and the destination context is confirmed.
+- **Sharpening a fuzzy term during the conversation?** Keep it in the decision ledger, then propose or apply the context update through `/grill-with-docs`; never update a root context merely because no context map exists.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones. See [ADR-FORMAT.md](../grill-with-docs/ADR-FORMAT.md).
 - **Want to explore alternative interfaces for the deepened module?** See [INTERFACE-DESIGN.md](INTERFACE-DESIGN.md).

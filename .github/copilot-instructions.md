@@ -1,12 +1,14 @@
-# Gesture Engine SDK — AI Copilot Instructions
+# HQ Tech AI Skills Catalog — Copilot Instructions
 
-You are acting as an expert AI developer in this repository. All your actions, decisions, and coding standards are governed by pre-defined, highly optimized operational skills kept inside the `.ai_docs` folder of this workspace.
+This repository maintains a canonical catalog of reusable AI-agent skills,
+generated discovery adapters, and the Python scripts that validate and sync
+them. Treat `.ai_docs/skills/` as canonical source.
 
 Before initiating any task, you **must locate and read the corresponding skill file**. 
 
 ---
 
-## Directing to SDK AI Skills
+## Directing to Catalog AI Skills
 
 Below is the directory mapping of specialized AI skills. ALWAYS use the corresponding workflow by reading its `SKILL.md` file using your file-reader tool before responding or editing code:
 
@@ -23,7 +25,7 @@ Below is the directory mapping of specialized AI skills. ALWAYS use the correspo
   * **Trigger when**: Building logic/features increment by increment, maintaining Red-Green-Refactor stability.
 * **Grill With Docs**
   * **Path**: `.ai_docs/skills/engineering/grill-with-docs/SKILL.md`
-  * **Trigger when**: Challenging designs/plans against the domain model, updating `.ai_docs/CONTEXT.md` or ADR files.
+  * **Trigger when**: Explicitly reconciling a plan with domain docs and code; inspect by default, and update `.ai_docs/CONTEXT.md` or ADRs only in apply mode.
 * **Triage Issues**
   * **Path**: `.ai_docs/skills/engineering/triage/SKILL.md`
   * **Trigger when**: Reviewing, categorizing, or organizing user issues.
@@ -35,27 +37,27 @@ Below is the directory mapping of specialized AI skills. ALWAYS use the correspo
   * **Trigger when**: Consolidating current request contexts into a GitHub-compatible PRD format.
 * **Zoom Out**
   * **Path**: `.ai_docs/skills/engineering/zoom-out/SKILL.md`
-  * **Trigger when**: Needing deep domain exploration over high-level overview.
+  * **Trigger when**: Explicitly requesting a read-only, evidence-linked map of an unfamiliar code area.
 
 ### 2. Productivity Workflows (`.ai_docs/skills/productivity/`)
 
 * **Caveman Mode**
   * **Path**: `.ai_docs/skills/productivity/caveman/SKILL.md`
-  * **Trigger when**: Compress tokens/communication while keeping technical precision.
+  * **Trigger when**: Explicitly requesting caveman-style compression for the current response; not for generic brevity or meta-review.
 * **Grill Me**
   * **Path**: `.ai_docs/skills/productivity/grill-me/SKILL.md`
-  * **Trigger when**: Relentless design grilling until every branch is clarified.
+  * **Trigger when**: Explicitly starting or continuing an interactive, question-by-question plan stress test.
 * **Handoff Document**
   * **Path**: `.ai_docs/skills/productivity/handoff/SKILL.md`
-  * **Trigger when**: Generating context compilation for next-session transition.
+  * **Trigger when**: Explicitly requesting a saved, verified transfer artifact for another session or agent.
 * **Write a Skill**
   * **Path**: `.ai_docs/skills/productivity/write-a-skill/SKILL.md`
-  * **Trigger when**: Scaffolding new workflows in `.ai_docs/skills/`.
+  * **Trigger when**: Explicitly creating or updating a skill in this repository's canonical catalog.
 
 ---
 
 ## Critical Directives for Any Agent
 
 1. **NO GUESSWORKS**: Never write implementation details or configurations before loading the authoritative skill file mentioned above.
-2. **ENVIRONMENT RESPECT**: This is a multi-platform Flutter, Dart, Android Kotlin, and iOS Swift monorepo (orchestrated via Melos). Respect the exact target environments specified in each specialized skill.
-3. **ARCHITECTURE SANCTITY**: Check ADRs and `.ai_docs/CONTEXT.md` before making design shifts.
+2. **CATALOG INTEGRITY**: This is a Markdown/Python skill catalog, not an application repository. Do not assume a product framework, runtime, or deployment target.
+3. **SOURCE OF TRUTH**: Edit canonical skills under `.ai_docs/skills/`. Treat `.codex/skills/` and `.github/skills/` as generated adapters, preserve manifest lifecycle, and validate generated output after canonical changes.

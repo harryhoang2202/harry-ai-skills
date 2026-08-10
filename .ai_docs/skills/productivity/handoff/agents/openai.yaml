@@ -1,4 +1,4 @@
 interface:
   display_name: "Handoff"
-  short_description: "Write a compact continuation brief"
-  default_prompt: "Use $handoff to summarize this session so another agent can continue from the right state."
+  short_description: "Create a verified agent-transfer artifact"
+  default_prompt: "Use $handoff to create a verified continuation artifact for transferring this work to another agent."

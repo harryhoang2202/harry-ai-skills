@@ -1,6 +1,11 @@
 ---
 name: zoom-out
-description: Tell the agent to zoom out and give broader context or a higher-level perspective. Use when you're unfamiliar with a section of code or need to understand how it fits into the bigger picture.
+description: >
+  Build a read-only, evidence-linked map of an explicitly named code area,
+  including ownership, callers, dependencies, interfaces, and flows. Use when
+  the user explicitly invokes zoom-out to understand how a module, file, symbol,
+  or flow fits into the larger system. Do not use for debugging, refactoring,
+  implementation, local code explanation, or meta-review of this skill.
 disable-model-invocation: true
 ---
 

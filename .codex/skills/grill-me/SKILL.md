@@ -1,6 +1,13 @@
 ---
 name: grill-me
-description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when user wants to stress-test a plan, get grilled on their design, or mentions "grill me".
+description: >
+  Run an interactive, iterative interview that stress-tests a plan or design one
+  high-impact decision at a time. Use when the user explicitly asks to start or
+  continue being grilled, requests a question-by-question stress test, invokes
+  $grill-me, or answers the pending question or issues a session command while a
+  Grill Me session is visibly active. Do not use for a one-shot critique,
+  meta-review of this skill, ordinary planning advice, or documentation
+  reconciliation; use grill-with-docs for the latter.
 ---
 
 ## Skill Detail: .ai_docs/skills/productivity/grill-me/SKILL.md

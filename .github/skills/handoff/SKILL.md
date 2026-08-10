@@ -1,10 +1,11 @@
 ---
 name: handoff
 description: >
-  Compact the current conversation into a handoff document for another agent
-  to pick up. Use when the session is ending, transferring to another agent,
-  or when the user requests a handoff or context summary.
-argument-hint: "What will the next session be used for?"
+  Create a durable, verified Markdown handoff artifact for transferring active
+  work to another agent or future session. Use when the user explicitly asks
+  to write or save a handoff artifact for that transfer. Do not use for
+  meta-review of this skill, ordinary status updates, generic chat summaries,
+  or recaps that should remain in chat.
 ---
 
 ## Skill Detail: .ai_docs/skills/productivity/handoff/SKILL.md

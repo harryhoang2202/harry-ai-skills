@@ -2,7 +2,7 @@
 
 General workflow tools, not code-specific.
 
-- **[caveman](./caveman/SKILL.md)** — Ultra-compressed communication mode. Cuts token usage ~75% by dropping filler while keeping full technical accuracy.
-- **[grill-me](./grill-me/SKILL.md)** — Get relentlessly interviewed about a plan or design until every branch of the decision tree is resolved.
-- **[handoff](./handoff/SKILL.md)** — Compact the current conversation into a handoff document so another agent can continue the work.
-- **[write-a-skill](./write-a-skill/SKILL.md)** — Create new skills with proper structure, progressive disclosure, and bundled resources.
+- **[caveman](./caveman/SKILL.md)** — Compress one response while preserving meaning, uncertainty, structure, and safety.
+- **[grill-me](./grill-me/SKILL.md)** — Stress-test a plan interactively, one high-impact decision at a time, with a decision ledger and explicit stop controls.
+- **[handoff](./handoff/SKILL.md)** — Create a no-clobber transfer artifact grounded in verified repository state.
+- **[write-a-skill](./write-a-skill/SKILL.md)** — Create or update canonical repository skills, lifecycle metadata, generated adapters, and validation.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Write a Skill"
-  short_description: "Create concise reusable agent skills"
-  default_prompt: "Use $write-a-skill to design or update a concise skill with the right trigger, workflow, and resources."
+  short_description: "Build validated skills for this repository"
+  default_prompt: "Use $write-a-skill to create or update a canonical repository skill and validate its generated adapters."

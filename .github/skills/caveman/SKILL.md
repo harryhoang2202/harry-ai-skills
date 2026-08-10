@@ -1,10 +1,12 @@
 ---
 name: caveman
 description: >
-  Ultra-compressed communication mode. Cuts token usage ~75% by dropping
-  filler, articles, and pleasantries while keeping full technical accuracy.
-  Use when user says "caveman mode", "talk like caveman", "use caveman",
-  "less tokens", "be brief", or invokes /caveman.
+  Compress the current response into terse, grammatical language while
+  preserving meaning, technical precision, requested structure, and safety.
+  Use when the user explicitly invokes `$caveman` or `/caveman`, or says
+  "caveman mode", "talk like caveman", or "use caveman" for the response. Do
+  not use for generic requests to be brief, concise, or token-efficient, or
+  for requests to review or improve this skill.
 ---
 
 ## Skill Detail: .ai_docs/skills/productivity/caveman/SKILL.md

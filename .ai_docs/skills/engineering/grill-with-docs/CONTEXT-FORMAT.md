@@ -1,63 +1,88 @@
-# .ai_docs/CONTEXT.md Format
+# `.ai_docs/CONTEXT.md` Format
+
+`CONTEXT.md` records durable domain language, actors, boundaries, and invariants.
+It is neither an implementation spec nor a feature backlog.
 
 ## Structure
 
 ```md
 # {Context Name}
 
-{One or two sentence description of what this context is and why it exists.}
+{One or two sentences defining this context's domain responsibility and boundary.}
 
 ## Language
 
-**Order**:
-{A one or two sentence description of the term}
-_Avoid_: Purchase, transaction
+### {Canonical term}
 
-**Invoice**:
-A request for payment sent to a customer after delivery.
-_Avoid_: Bill, payment request
+{One or two sentences defining its business meaning, identity, or lifecycle.}
 
-**Customer**:
-A person or organization that places orders.
-_Avoid_: Client, buyer, account
+- **Relationships:** {Only confirmed relationships or cardinality; omit otherwise}
+- **Legacy aliases:** {Terms found in older code or docs; omit otherwise}
+- **External terms:** {Vendor, legal, or partner vocabulary; omit otherwise}
+- **Avoid in this context:** {Ambiguous alternatives; omit otherwise}
+
+## Actors
+
+- **{Actor}:** {Domain responsibility; omit this section if none are material}
+
+## Durable invariants
+
+- {A confirmed business rule that remains true across features}
+
+## Open ambiguities
+
+- **{Term or rule}:** {Competing meanings, evidence, and required decision}
 ```
 
-## Rules
+## Content rules
 
-- **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others as aliases to avoid.
-- **Flag conflicts explicitly.** If a term is used ambiguously, call it out in "Flagged ambiguities" with a clear resolution.
-- **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
-- **Show relationships.** Use bold term names and express cardinality where obvious.
-- **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively. Before adding a term, ask: is this a concept unique to this context, or a general programming concept? Only the former belongs.
-- **Group terms under subheadings** when natural clusters emerge. If all terms belong to a single cohesive area, a flat list is fine.
-- **Write an example dialogue.** A conversation between a dev and a domain expert that demonstrates how the terms interact naturally and clarifies boundaries between related concepts.
+- Add canonical entries and invariants only after an authorized decision-maker
+  confirms them. Keep unresolved candidates under `Open ambiguities`.
+- Include a common industry term when its project-specific meaning or boundary
+  matters. Exclude general programming vocabulary such as utility, timeout, or
+  error type.
+- Define domain identity, meaning, and stable behaviour. Do not record classes,
+  tables, endpoints, queues, libraries, or other implementation mechanisms.
+- Never infer ownership, cardinality, or an invariant from naming or schema
+  alone. Record the evidence in the session ledger and confirm the domain fact.
+- Preserve legal, vendor, partner, and legacy vocabulary as scoped aliases
+  rather than erasing it. The same word may legitimately differ by context.
+- Group terms when natural clusters improve navigation. Add examples or a short
+  dialogue only when they resolve a real ambiguity; label hypothetical examples.
+- Remove an ambiguity after its resolution is represented by canonical entries
+  or invariants.
 
-## Single vs multi-context repos
+## Single- and multi-context repositories
 
-**Single context (most repos):** One `.ai_docs/CONTEXT.md` at the repo root.
+A single-context repository normally uses one root `.ai_docs/CONTEXT.md`.
 
-**Multiple contexts:** A `.ai_docs/CONTEXT-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
+A multi-context repository uses `.ai_docs/CONTEXT-MAP.md` to list contexts and
+domain-level relationships. Links are relative to the map itself:
 
 ```md
 # Context Map
 
 ## Contexts
 
-- [Ordering](./src/ordering/.ai_docs/CONTEXT.md) — receives and tracks customer orders
-- [Billing](./src/billing/.ai_docs/CONTEXT.md) — generates invoices and processes payments
-- [Fulfillment](./src/fulfillment/.ai_docs/CONTEXT.md) — manages warehouse picking and shipping
+- [Ordering](../src/ordering/.ai_docs/CONTEXT.md) — owns order intent
+- [Billing](../src/billing/.ai_docs/CONTEXT.md) — owns payment obligations
+- [Fulfillment](../src/fulfillment/.ai_docs/CONTEXT.md) — owns delivery execution
 
-## Relationships
+## Domain relationships
 
-- **Ordering → Fulfillment**: Ordering emits `OrderPlaced` events; Fulfillment consumes them to start picking
-- **Fulfillment → Billing**: Fulfillment emits `ShipmentDispatched` events; Billing consumes them to generate invoices
-- **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
+- **Ordering → Fulfillment:** a confirmed Order becomes fulfillment work
+- **Fulfillment → Billing:** a completed delivery creates a payment obligation
 ```
 
-The skill infers which structure applies:
+Record domain ownership and translation in the map. Put HTTP, events, queues,
+shared types, and technology choices in ADRs only when they represent durable,
+non-obvious decisions; otherwise leave them in code and technical documentation.
 
-- If `.ai_docs/CONTEXT-MAP.md` exists, read it to find contexts
-- If only a root `.ai_docs/CONTEXT.md` exists, single context
-- If neither exists, create `.ai_docs/CONTEXT.md` lazily when the first term is resolved
+## Discovering topology
 
-When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+1. Read `.ai_docs/CONTEXT-MAP.md` when present and validate every link.
+2. Search for existing `**/.ai_docs/CONTEXT.md` files even when no map exists.
+3. If the map and filesystem disagree, treat the topology as unresolved.
+4. A topic may span multiple contexts. Do not force it into one context.
+5. Create a root context or map only in `apply` mode after the topology and
+   destination are confirmed.
